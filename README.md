@@ -1,8 +1,8 @@
 # C++ pills
 
-Small, runnable C++ examples. Each pill is one program. The longer write-up is [docs/notes.md](docs/notes.md); the files under `pills/` are what actually builds.
+Small, runnable C++ examples—each pill is a standalone program. The actual code lives under [`pills/`](pills/). Notes in [`docs/notes.md`](docs/notes.md).
 
-## Build
+## Build & Run (CLI)
 
 From the repo root:
 
@@ -12,11 +12,32 @@ cmake --build build
 ./build/01_basics_hello
 ```
 
-Build one pill with `cmake --build build --target <name>`. The target name is the topic folder plus the source name, for example `03_arrays_arrays` or `01_basics_headers`.
+To build a single pill instead of everything, pass its target name (<topic_folder>_<source_name>, e.g., 03_arrays_arrays or 01_basics_headers):
 
-Adding a single-file pill is a new `.cpp` directly inside a topic folder. CMake picks it up on the next configure (`CONFIGURE_DEPENDS` does this when the build tool re-runs CMake). A pill that needs more than one `.cpp` goes in its own subdirectory and gets an `add_multifile_pill` call in the root `CMakeLists.txt`.
+```Bash
+cmake --build build --target 01_basics_headers
+```
 
-With a pill file open, the default build task (**CMake: build active pill**) configures CMake and builds just that program. A file in a nested directory builds the multi-file pill it belongs to, so `headers/log.cpp` builds `01_basics_headers`. The binary is `build/<target>`, and `build/active-pill` is a symlink to the one you just built. **Build & Debug active pill** runs that symlink. **CMake: build all pills** builds every target. **Build C++ File** is the old single-translation-unit `clang++` command; it cannot link `headers`, `references`, `classes`, or `static`.
+
+## Build & Debug (e.g. VS Code)
+Open any pill file and run the default build task (CMake: build active pill):
+
+- Configures CMake and builds just the active pill (or its parent target for nested files—e.g., headers/log.cpp builds 01_basics_headers).
+- Outputs the binary to build/<target> and updates the build/active-pill symlink to point to it.
+
+Other available tasks:
+
+- Build & Debug active pill — builds and launches build/active-pill under the debugger.
+- CMake: build all pills — builds every target in the repo.
+- Build C++ File — legacy single-file clang++ task; does not link multi-file pills (headers, references, classes, static).
+
+## Adding a Pill
+- Single-file pill: Drop a new .cpp directly into a topic folder (e.g., pills/01_basics/). CMake picks it up automatically via CONFIGURE_DEPENDS on the next build.
+- Multi-file pill: Place the files in a subdirectory under a topic folder and register it with add_multifile_pill in the root CMakeLists.txt.
+
+
+
+
 
 ## Pills
 
@@ -84,13 +105,10 @@ With a pill file open, the default build task (**CMake: build active pill**) con
 
 - [threads.cpp](pills/08_concurrency/threads.cpp) — `std::thread`. Notes: [Threads](docs/notes.md#threads)
 
-### Scratch
-
-- [playground.cpp](pills/99_scratch/playground.cpp) — loose experiments, not part of the topic sequence (`99_scratch_playground`)
 
 ## Notes without a pill
 
-These sections are write-ups only. They live in [docs/notes.md](docs/notes.md):
+These sections are write-ups only.
 
 - [Static and dynamic libraries](docs/notes.md#static-and-dynamic-libraries)
 - [Macros](docs/notes.md#macros)
@@ -100,5 +118,7 @@ These sections are write-ups only. They live in [docs/notes.md](docs/notes.md):
 - [Bitwise operators](docs/notes.md#bitwise-operators)
 - [Standard input](docs/notes.md#standard-input)
 - [Input file stream](docs/notes.md#input-file-stream)
-
-The same file also covers the standard library pieces that have no pill yet: [iterators](docs/notes.md#iterators), [`<algorithm>`](docs/notes.md#the-algorithm-header), [containers](docs/notes.md#standard-containers) (`deque`, `stack`, `queue`, `set`, `map`, `priority_queue`, `list`, `tuple`, `pair`), and [custom data structures](docs/notes.md#custom-data-structures) (binary tree, trie, linked list).
+- [Iterators](docs/notes.md#iterators), 
+- [`<algorithm>`](docs/notes.md#the-algorithm-header), 
+- [Containers](docs/notes.md#standard-containers) (`deque`, `stack`, `queue`, `set`, `map`, `priority_queue`, `list`, `tuple`, `pair`)
+- [Custom data structures](docs/notes.md#custom-data-structures) (binary tree, trie, linked list).
