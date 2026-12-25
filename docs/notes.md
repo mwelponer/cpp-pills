@@ -2,6 +2,8 @@ C++ pills
 ===
 Copyright (C) 2021 Michele Welponer
 
+The programs that go with these notes live under [`pills/`](../pills). Build them from the repo root; see [the README](../README.md). This file is the long-form write-up, not the list of targets.
+
   * [Pointers](#pointers)
     + [Retrieving the Memory Address of a Variable](#retrieving-the-memory-address-of-a-variable)
     + [Declaring a Pointer](#declaring-a-pointer)
@@ -10,6 +12,7 @@ Copyright (C) 2021 Michele Welponer
     + [Pointer Arithmetic](#pointer-arithmetic)
     + [Pointers and Arrays](#pointers-and-arrays)
     + [Complex Pointer Syntax](#complex-pointer-syntax)
+    + [void pointer](#void-pointer)
     + [Practical Example with Switch Cases](#practical-example-with-switch-cases)
   * [References](#references)
     + [Declaring and Assigning References](#declaring-and-assigning-references)
@@ -43,6 +46,7 @@ Copyright (C) 2021 Michele Welponer
     + [Arrays on the Heap Memory](#arrays-on-the-heap-memory)
     + [Array Limitations](#array-limitations)
     + [Array Standard Library (`std::array`)](#array-standard-library---std--array--)
+    + [Bitset](#bitset)
     + [Summary Table](#summary-table)
   * [Strings](#strings)
     + [C-Style Strings](#c-style-strings)
@@ -88,6 +92,7 @@ Copyright (C) 2021 Michele Welponer
     + [Overloading the Arrow Operator](#overloading-the-arrow-operator)
   * [Dynamic Arrays](#dynamic-arrays)
     + [Optimizations](#optimizations)
+    + [Other `std::vector` operations](#other-stdvector-operations)
     + [Example: Using a Dynamic Array](#example--using-a-dynamic-array)
   * [Static and Dynamic Libraries](#static-and-dynamic-libraries)
     + [Static Linking](#static-linking)
@@ -129,13 +134,35 @@ Copyright (C) 2021 Michele Welponer
     + [BOOST library semplification](#boost-library-semplification)
       - [Lockfree Queue](#lockfree-queue)
       - [Atomic operations](#atomic-operations)
+  * [Iterators](#iterators)
+  * [The algorithm header](#the-algorithm-header)
+    + [find](#find)
+    + [`std::sort`](#stdsort)
+    + [`std::equal`](#stdequal)
+    + [Other algorithms](#other-algorithms)
+  * [Math](#math)
+    + [max and min](#max-and-min)
+    + [integer division](#integer-division)
+  * [Standard containers](#standard-containers)
+    + [Deque](#deque)
+    + [Stack](#stack)
+    + [Queue](#queue)
+    + [Set](#set)
+    + [Map](#map)
+    + [Priority queue](#priority-queue)
+    + [`std::list`](#stdlist)
+    + [`std::tuple`](#stdtuple)
+    + [`std::pair`](#stdpair)
+  * [Custom data structures](#custom-data-structures)
+    + [Binary tree](#binary-tree)
+    + [Trie](#trie)
+    + [Linked list](#linked-list)
   * [Standard input](#standard-input)
   * [Input file stream](#input-file-stream)
   * [CMake](#cmake)
-    + [subdirectories](#subdirectories)
-    + [include](#include)
-    + [multiple translation units / main entry points](#multiple-translation-units---main-entry-points)
-    + [library](#library)
+    + [Key Concepts](#key-concepts)
+    + [Multiple translation units and multiple programs](#multiple-translation-units-and-multiple-programs)
+    + [Useful CMake Features](#useful-cmake-features)
 
 <small><i><a href='http://ecotrust-canada.github.io/markdown-toc/'>Table of contents generated with markdown-toc</a></i></small>
 
@@ -143,6 +170,8 @@ Copyright (C) 2021 Michele Welponer
 
 
 ## Pointers
+
+Runnable: [`pointers.cpp`](../pills/02_pointers/pointers.cpp) (`02_pointers_pointers`).
 
 Pointers are variables that hold the **memory address** of another variable. A pointer "points" to a specific location in memory, which is the starting location of a memory block (its size depends on the type of data stored).
 
@@ -272,6 +301,24 @@ std::cout << "Address of ptr: " << &ptr << std::endl;
 ```
 
 
+### void pointer
+
+A void pointer is a pointer that has no associated data type with it. A void pointer can hold an address of any type and can be typecasted to any type.
+
+```cpp
+int a = 10;
+char b = 'x';
+
+// void pointer holds address of int 'a'
+void* p = &a;
+// void pointer holds address of char 'b'
+p = &b;
+
+// assign char s with what void pointer p is pointing
+char s = *(char*)p;
+std::cout <<  "s:"  << s << std::endl; // => s:x
+```
+
 ### Practical Example with Switch Cases
 
 The following example demonstrates various pointer operations:
@@ -314,6 +361,8 @@ std::cout << b[0] << " " << b[1] << " " << b[2] << std::endl;
 
 
 ## References
+
+Runnable: [`references.cpp`](../pills/02_pointers/references/references.cpp) and [`entity.cpp`](../pills/02_pointers/references/entity.cpp) (`02_pointers_references`).
 
 References in C++ are less flexible but more convenient than pointers. They serve as **aliases** for other variables, providing an alternative way to access them. References are essentially syntax sugar for pointers, and anything you can achieve with references can also be achieved using pointers.
 
@@ -462,6 +511,8 @@ std::cout << a << " " << *ptr << " " << ref << std::endl;  // => 6 6 6
 
 
 ## Static Keyword
+
+Runnable: [`main.cpp`](../pills/05_language/static/main.cpp) and [`static.cpp`](../pills/05_language/static/static.cpp) (`05_language_static`).
 
 The `static` keyword has different uses depending on the context. It can be applied to variables, functions, and class members, with behavior varying between global, local, and object-oriented scopes.
 
@@ -638,6 +689,8 @@ Context | Behavior
 
 ## Enums
 
+Runnable: [`enum.cpp`](../pills/05_language/enum.cpp) (`05_language_enum`).
+
 Enums (short for **enumerations**) define a set of named constant integer values. They provide a way to make code more readable by replacing magic numbers with meaningful names.
 
 
@@ -766,6 +819,8 @@ std::cout << static_cast<int>(f) << std::endl; // Output: 1
 
 ## Objects and Classes
 
+Runnable: [`classes.cpp`](../pills/04_classes/classes/classes.cpp) and [`Something.cpp`](../pills/04_classes/classes/Something.cpp) (`04_classes_classes`).
+
 
 ### Example of a Simple Class
 
@@ -857,6 +912,8 @@ public:
 
 ### Virtual Functions for Overriding
 
+Runnable: [`virtualFunctions.cpp`](../pills/04_classes/virtualFunctions.cpp) (`04_classes_virtualFunctions`).
+
 Virtual functions allow derived classes to override base class methods.
 
 ```cpp
@@ -887,6 +944,8 @@ int main() {
 
 
 ### Interfaces (Abstract Classes)
+
+Runnable: [`interfaces.cpp`](../pills/04_classes/interfaces.cpp) (`04_classes_interfaces`).
 
 Interfaces are implemented using **pure virtual functions**. These are functions that have no implementation in the base class and must be implemented by derived classes.
 
@@ -938,6 +997,8 @@ public:
 
 
 ### Classes vs. Structs
+
+Runnable: [`structs.cpp`](../pills/04_classes/structs.cpp) (`04_classes_structs`).
 
 The only difference between a `class` and a `struct` in C++ is the default visibility of members:
 
@@ -1022,6 +1083,8 @@ int Human::getAge() const {
 
 
 ## Arrays
+
+Runnable: [`arrays.cpp`](../pills/03_arrays/arrays.cpp) (`03_arrays_arrays`).
 
 
 ### Arrays on the Stack Memory
@@ -1129,6 +1192,27 @@ std::cout << stdArr.size() << std::endl; // Output: 10
 -   Slightly more overhead compared to raw arrays.
 
 
+### Bitset
+
+A bitset is an array whose each value is either 0 or 1. The benefit of using bitsets is that they require less memory than ordinary arrays
+
+```cpp
+#include  <bitset>
+// initialization ways
+bitset<10> s; 
+s[1] = 1; 
+s[3] = 1;
+bitset<10> s(std::string("0010011010")); // from right to left
+std::cout << "s:" << s << std::endl;
+std::cout << "1 counts:" << s.count() << std::endl;
+
+bitset<10> a(string("0010110110"));
+bitset<10> b(string("1011011000"));
+cout << (a&b) << "\n"; // 0010010000
+cout << (a|b) << "\n"; // 1011111110
+cout << (a^b) << "\n"; // 1001101110
+```
+
 ### Summary Table
 
 **Code** | **Meaning**
@@ -1160,6 +1244,8 @@ std::cout << stdArr.size() << std::endl; // Output: 10
 
 
 ## Strings
+
+Runnable: [`strings.cpp`](../pills/05_language/strings.cpp) (`05_language_strings`).
 
 
 ### C-Style Strings
@@ -1266,6 +1352,8 @@ bool contains = myString.find("c") != std::string::npos; // Check if a substring
 
 
 ## Const
+
+Runnable: [`const.cpp`](../pills/05_language/const.cpp) (`05_language_const`).
 
 
 ### Normal Use
@@ -1382,6 +1470,8 @@ public:
 
 ## The ternary operator
 
+Runnable: [`ternaryOperator.cpp`](../pills/05_language/ternaryOperator.cpp) (`05_language_ternaryOperator`).
+
 The ternary operator is just a syntactic sugar for `if else`
 
 ```c
@@ -1410,6 +1500,8 @@ int main() {
 
 
 ## Memory management
+
+Runnable: [`newKeyword.cpp`](../pills/05_language/newKeyword.cpp) (`05_language_newKeyword`).
 
 ```cpp
 #include <iostream>
@@ -1506,6 +1598,8 @@ delete hentity;
 
 ### The `new` Keyword
 
+Runnable: [`newKeyword.cpp`](../pills/05_language/newKeyword.cpp) (`05_language_newKeyword`).
+
 The `new` keyword allocates memory on the **heap** and automatically calls the constructor for the object.
 
 ```cpp
@@ -1549,6 +1643,8 @@ delete[] eArr;
 
 
 ## Implicit Conversion
+
+Runnable: [`implicitConversion.cpp`](../pills/04_classes/implicitConversion.cpp) (`04_classes_implicitConversion`).
 
 Implicit conversion in C++ refers to the automatic type conversion performed by the compiler from one type to another. Here are some examples:
 
@@ -1617,6 +1713,8 @@ The `explicit` keyword ensures constructors are only called when explicitly invo
 
 
 ## Operator Overloading
+
+Runnable: [`operatorOverloading.cpp`](../pills/04_classes/operatorOverloading.cpp) (`04_classes_operatorOverloading`).
 
 The following operators can be overloaded in C++:
 
@@ -1757,6 +1855,8 @@ std::cout << s_AllocCount << " allocations\n";
 
 ## The this keyword
 
+Runnable: [`thisOperator.cpp`](../pills/04_classes/thisOperator.cpp) (`04_classes_thisOperator`).
+
 it is just the pointer to the current object instance that the method belongs to.
 
 ```c++
@@ -1786,6 +1886,8 @@ public:
 
 
 ## Smart Pointers
+
+Runnable: [`smartPointers.cpp`](../pills/06_modern/smartPointers.cpp) (`06_modern_smartPointers`).
 
 Smart pointers are **scoped pointers** (created on the stack) that point to objects created on the heap. Once the smart pointer goes out of scope, both the pointer and the object it points to are automatically deleted.
 
@@ -1870,6 +1972,8 @@ std::cout << "state: " << state << std::endl; // => gone
 
 
 ## The Rule of Five in C++
+
+Runnable: [`copyConstructor.cpp`](../pills/04_classes/copyConstructor.cpp) (`04_classes_copyConstructor`).
 
 ref. https://en.cppreference.com/w/cpp/language/rule_of_three
 
@@ -2088,6 +2192,8 @@ int main() {
 
 ## The Arrow Operator 
 
+Runnable: [`arrowOperator.cpp`](../pills/04_classes/arrowOperator.cpp) (`04_classes_arrowOperator`).
+
 The `->` operator is used to access fields or methods of an object through a pointer. It is essentially a shortcut for dereferencing a pointer and then accessing a member of the dereferenced object.
 
 
@@ -2188,6 +2294,8 @@ int main() {
 
 ## Dynamic Arrays
 
+Runnable: [`dynamicArray.cpp`](../pills/03_arrays/dynamicArray.cpp) (`03_arrays_dynamicArray`).
+
 A **dynamic array** is a resizable array that does not require specifying its size upfront. In C++, the `std::vector` from the Standard Template Library (STL) is commonly used for dynamic arrays.
 
 ```c++
@@ -2228,6 +2336,37 @@ If you know the number of elements you will add to the vector, you can use the `
     pointArray.emplace_back(x, y); // Efficiently construct a new `Point` in the vector
     ```
 
+
+
+### Other `std::vector` operations
+
+```cpp
+v.push_back(6);          // insert 6 as the last element
+v.pop_back();            // remove the last element
+v.front();               // first element
+v.back();                // last element
+v.insert(v.begin(), 6);  // insert 6 as the first element
+v.erase(v.begin());      // remove the first element
+v.clear();               // erase every element
+v.size();                // number of elements
+v.capacity();            // storage currently allocated
+v.reserve(n);            // grow capacity to at least n
+v.resize(n);             // change the size to n
+v.shrink_to_fit();       // drop spare capacity
+v.empty();               // true when size is 0
+v1.swap(v2);             // exchange the contents of two vectors
+```
+
+A vector of `char` can seed a `std::string`, and a vector of strings can be joined with a string stream:
+
+```cpp
+std::string joined(chars.begin(), chars.end());
+
+std::stringstream ss;
+for (const auto& e : words)
+    ss << e;
+ss.str();
+```
 
 ### Example: Using a Dynamic Array
 
@@ -2388,6 +2527,8 @@ In **Linux**, dynamic linking involves `.so` (Shared Object) files. The linker l
 
 
 ## Templates
+
+Runnable: [`templates.cpp`](../pills/06_modern/templates.cpp) (`06_modern_templates`).
 
 Templates in C++ are a powerful mechanism for creating generic and reusable code. They allow you to define methods, classes, or other constructs that can operate with different data types or parameters. Unlike traditional generic programming in some other languages, templates in C++ are not limited by a generic type system and enable compile-time code generation tailored to specific use cases.
 
@@ -2701,6 +2842,8 @@ int main() {
 
 ## Function pointers
 
+Runnable: [`functionPointers.cpp`](../pills/06_modern/functionPointers.cpp) (`06_modern_functionPointers`).
+
 In C++, you can assign functions to variables, pass functions as arguments to other functions, and use function pointers to build complex and flexible logic. **Function pointers** are variables that store the memory address of a function, allowing dynamic function invocation.
 
 Here’s how you can assign a function to a pointer and invoke it:
@@ -2786,6 +2929,8 @@ so here I use foreach function to which I pass a vector of elements and a functi
 
 
 ## Lambdas
+
+Runnable: [`lambdas.cpp`](../pills/06_modern/lambdas.cpp) (`06_modern_lambdas`).
 
 ..though we can rewrite the previous in a more simple way, avoiding to write the extra function `printValue()`, using **lambda**. 
 
@@ -2981,6 +3126,8 @@ auto it = std::find_if(begin(vec), end(vec), lambda);
 
 ## Multidimensional Arrays
 
+Runnable: [`multidimensionalArrays.cpp`](../pills/03_arrays/multidimensionalArrays.cpp) (`03_arrays_multidimensionalArrays`).
+
 A **simple (1D) array** in C++ is essentially a contiguous block of memory, and can be accessed using a pointer to its first element:
 
 ```cpp
@@ -3072,6 +3219,8 @@ This layout ensures **contiguous memory**, which improves performance due to bet
 
 
 ## Sorting with `std::sort`
+
+Runnable: [`sorting.cpp`](../pills/06_modern/sorting.cpp) (`06_modern_sorting`).
 
 Reference: [cppreference.com - std::sort](https://en.cppreference.com/w/cpp/algorithm/sort)
 
@@ -3170,6 +3319,8 @@ int main() {
 
 ## Type Punning
 
+Runnable: [`typePunning.cpp`](../pills/07_memory/typePunning.cpp) (`07_memory_typePunning`).
+
 **Type punning** refers to treating a block of memory of one type as if it were a different type.
 
 ### Implicit Conversion (Not Type Punning)
@@ -3243,6 +3394,8 @@ Type punning may lead to **undefined behavior** and should be used with **extrem
 
 
 ## Union
+
+Runnable: [`union.cpp`](../pills/07_memory/union.cpp) (`07_memory_union`).
 
 A [**union**](https://en.cppreference.com/w/cpp/language/union) is a special class type that can hold **only one** of its non-static data members at a time. All members share the same memory space. This is useful when you want to reinterpret memory without type conversion — in a safer and more structured way than raw pointer casting (type punning).
 
@@ -3321,6 +3474,8 @@ int main() {
 
 
 ## Virtual Destructors
+
+Runnable: [`virtualDestructors.cpp`](../pills/04_classes/virtualDestructors.cpp) (`04_classes_virtualDestructors`).
 
 When working with **inheritance** and **virtual functions**, it’s crucial to understand the importance of virtual destructors.
 
@@ -3405,6 +3560,8 @@ This ensures that the **entire object hierarchy is properly destroyed**, even wh
 
 
 ## Casting in C++
+
+Runnable: [`casting.cpp`](../pills/07_memory/casting.cpp) (`07_memory_casting`).
 
 Type casting means converting a value from one type to another. In C++, this can happen either:
 
@@ -3494,6 +3651,8 @@ std::cout << a << " " << b << std::endl; // undefined behavior!
 
 
 ## Singleton
+
+Runnable: [`singleton.cpp`](../pills/04_classes/singleton.cpp) (`04_classes_singleton`).
 
 A **singleton** is a design pattern that ensures a class has **only one instance** and provides a **global point of access** to it.
 
@@ -3668,6 +3827,8 @@ result = a >> 2;     // binary result: 0001 (1 in decimal)
 
 
 ## Threads
+
+Runnable: [`threads.cpp`](../pills/08_concurrency/threads.cpp) (`08_concurrency_threads`).
 
 A thread is the smallest unit of execution in a process.  
 Multithreading involves the execution of multiple threads concurrently within a single program. It allows multiple threads to run independently, sharing the same resources (e.g., memory) but having their own execution contexts (stack and registers).  
@@ -3917,6 +4078,841 @@ void myThreadFunction() {
 
 
 
+## Iterators
+
+An iterator is an abstract type that points to an element in a data structure.
+
+**begin()** and **end()**: These are member functions of containers (like `std::vector`, `std::map`, etc.) that return iterators. `begin()` returns an iterator to the first element, and `end()` returns an iterator to one past the last element.
+
+```cpp
+#include <iostream>
+#include <vector>
+
+std::vector<int> v = {1, 2, 3};
+
+for (auto it = v.begin(); it != v.end(); ++it) 
+    std::cout << *it << "\n";
+```
+
+**std::prev()** and **std::next()**: These are utility functions provided in `<iterator>` to work with iterators:
+`std::prev` returns an iterator to the previous element 
+`std::next` returns an iterator to the next element.
+
+```cpp
+#include <vector>
+#include <iterator>
+
+std::vector<int> v = {1, 2, 3};
+auto it = v.begin();
+auto it_next = std::next(it);
+auto it_prev = std::prev(it_next);
+```
+
+**lower_bound()** and **upper_bound()**: These are both:
+- functions provided in `<algorithm>` or 
+- member functions of associative containers like `std::map` and `std::set`. `lower_bound` returns an iterator to the first element not less than the given value, and `upper_bound` returns an iterator to the first element greater than the given value.
+
+```cpp
+#include <map>
+
+// lower/upper_bound as MAP member function
+std::map<int, std::string> m = {{1, "one"}, {2, "two"}, {3, "three"}};
+auto it_lb = m.lower_bound(2); // Iterator to the element with key 2
+auto it_ub = m.upper_bound(2); // Iterator to the element with key > 2
+
+// lower_bound as STD function
+int arr[] = {1, 2, 3, 5};
+int size = sizeof(arr) / sizeof(int);
+auto index = std::lower_bound(arr, arr+size, 3) - arr;
+if (index < size)
+    std::cout << "index: " << index << std::endl;
+else
+    std::cout << "Not found" << std::endl;
+```
+
+**erase()**: This is a member function of containers that supports erasing elements, such as `std::vector`, `std::map`, and `std::set`. It removes elements at the given position or in the given range and returns an iterator to the element following the last removed element.
+
+```cpp
+#include <vector>
+#include <map>
+
+std::vector<int> v = {1, 2, 3};
+// Erases element at index 1
+auto it_erase = v.erase(v.begin()+1); 
+// Erases element all but last
+auto it_erase = v.erase(v.begin(), v.end()-1);
+```
+
+## The algorithm header
+
+### find 
+
+This is both:
+- a member function of associative containers like `std::map` and `std::set` and 
+- a `std::find` non-member function in `<algorithm>`. It returns an iterator to the element if found, otherwise, it returns the end iterator.
+
+```cpp
+#include <map>
+#include <algorithm>
+#include <vector>
+
+// find as MAP member function
+std::map<int, std::string> m = {{1, "one"}, {2, "two"}, {3, "three"}};
+auto it_find = m.find(2);
+if (it_find == m.end()) 
+    cout << "not found" << endl;
+
+// find as STD function
+std::vector<int> v = {1, 2, 3};
+auto it_alg_find = std::find(v.begin(), v.end(), 2);
+```
+
+### `std::sort`
+
+Sorting arrays, vectors, strings, and custom types is covered in [Sorting with `std::sort`](#sorting-with-stdsort). One extra comparator orders values by distance from zero, and prefers the positive value when the absolute values match:
+
+```cpp
+std::vector<int> ts = {15, -7, 9, 14, 7, 12};
+// closest to 0; when the absolute values match, the positive value comes first
+std::sort(ts.begin(), ts.end(), [](int a, int b) {
+    if (std::abs(a) == std::abs(b))
+        return a > b;
+    return std::abs(a) < std::abs(b);
+}); // 7, -7, 9, 12, 14, 15
+```
+
+### `std::equal`
+
+used to check whether the elements in two ranges are equal. It compares the elements in the specified ranges using the equality operator (`==`)
+
+```cpp
+std::vector<int> v1 = {3, 5};
+std::vector<int> v2 = {3, 5};
+bool b = std::equal(v1.begin(), v1.end(), v2.begin());
+```
+
+### Other algorithms
+
+-   **std::find**: Finds the first occurrence of a value in a range.
+```cpp
+auto it = std::find(v.begin(), v.end(), 4);
+```
+
+-   **std::find_if**: Finds the first element satisfying a predicate.
+```cpp
+auto it = std::find_if(v.begin(), v.end(), [](int x) { return x > 3; });
+```
+
+-   **std::binary_search**: Checks if a value exists in a sorted range.
+```cpp    
+bool found = std::binary_search(v.begin(), v.end(), 4);
+```    
+-   **std::lower_bound**: Finds the first position where a value can be inserted without violating order.
+```cpp
+auto it = std::lower_bound(v.begin(), v.end(), 4);
+``` 
+    
+-   **std::upper_bound**: Finds the first position after the last element that is less than a given value.
+```cpp
+auto it = std::upper_bound(v.begin(), v.end(), 4);
+```
+    
+-   **std::equal_range**: Returns a pair of iterators representing the range of elements equal to a given value.
+```cpp    
+auto range = std::equal_range(v.begin(), v.end(), 4);
+``` 
+    
+-   **std::copy**: Copies a range of elements to a new location.
+```cpp    
+std::vector<int> dest(v.size());
+std::copy(v.begin(), v.end(), dest.begin());
+```
+    
+-   **std::copy_if**: Copies elements satisfying a predicate to a new location.
+```cpp
+std::vector<int> even;
+std::copy_if(v.begin(), v.end(), std::back_inserter(even), [](int x) { return x % 2 == 0; });
+```
+    
+-   **std::fill**: Fills a range with a specified value.
+```cpp
+std::fill(v.begin(), v.end(), 0);
+```
+
+-   **std::transform**: Applies a function to each element in a range and stores the result in a new range.
+```cpp
+std::transform(v.begin(), v.end(), v.begin(), [](int x) { return x * 2; });
+```
+
+-   **std::replace**: Replaces all occurrences of a value in a range with another value.
+```cpp
+std::replace(v.begin(), v.end(), 1, 99);
+```
+
+-   **std::remove**: Removes elements equal to a value (without reducing the container size).
+```cpp
+auto new_end = std::remove(v.begin(), v.end(), 99);
+v.erase(new_end, v.end());
+```
+
+-   **std::for_each**: Applies a function to each element in a range.
+```cpp
+std::for_each(v.begin(), v.end(), [](int x) { std::cout << x << " "; });
+```
+
+-   **std::accumulate**: Computes the sum of elements in a range.
+```cpp
+int sum = std::accumulate(v.begin(), v.end(), 0);
+```
+
+-   **std::unique**: Removes consecutive duplicate elements in a range.
+```cpp
+auto new_end = std::unique(v.begin(), v.end());
+v.erase(new_end, v.end());
+```
+
+-   **std::reverse**: Reverses the order of elements in a range.
+```cpp
+std::reverse(v.begin(), v.end());
+```
+
+-   **std::rotate**: Rotates the elements in a range.
+```cpp
+std::rotate(v.begin(), v.begin() + 1, v.end());
+```
+
+-   **std::merge**: Merges two sorted ranges.
+```cpp
+std::vector<int> result(v1.size() + v2.size());
+std::merge(v1.begin(), v1.end(), v2.begin(), v2.end(), result.begin());
+```
+
+- **std::random_shuffle**: Shuffles elements randomly within a range.
+```cpp
+std::random_shuffle(v.begin(), v.end());
+```
+
+## Math
+
+### max and min
+
+```cpp
+#include <limits.h>
+
+int min = INT_MAX;
+int max = INT_MIN;
+```
+
+### integer division
+
+```cpp
+printf("1/2 = %f", (float)(1/2)); // returns 0.000000
+```
+because both operands of the division (1 and 2) are integers, so the integer division applies, therefore the decimal part is discarded.
+To solve just cast one of the two operands to float
+
+```cpp
+printf("1/2 = %f", (float)(1/(float)2)); // now it returns 0.500000
+```
+
+## Standard containers
+
+### Deque
+
+A deque is a dynamic array whose size can be efficiently changed at both ends. Adding and removing elements take O (1) time on average at both ends.
+
+```cpp
+#include <deque>
+std::deque<int> d;
+d.push_back(5); // [5]
+d.push_back(2); // [5,2]
+d.push_front(3); // [3,5,2]
+d.pop_back(); // [3,5]
+d.pop_front(); // [5]
+std::cout << d.front() << std::endl;
+std::cout << d.back() << std::endl;
+```
+
+
+### Stack
+i.e. ``std::stack``
+
+A stack is a data structure that provides two O (1) time operations: adding an element to the top, and removing an element from the top. It is only possible to access the top element of a stack.
+
+https://www.geeksforgeeks.org/stack-in-cpp-stl/?ref=gcse
+
+```cpp
+#include <stack>
+
+// NB: if I pass s by reference i.e.
+// (std::stack<int>& s), 
+// then I pass the actual reference and 
+// everytime I print I empty the stack!
+void print(std::stack<int> s){
+    std::cout << "(";
+    while (!s.empty()){
+        if (s.size() == 1)
+            std::cout << s.top() << ")\n";
+        else
+            std::cout << s.top() << ", ";
+        s.pop();
+    }
+}
+
+std::stack<int> s
+s.push(1)
+s.push(2)
+s.push(3)
+s.top() // the last inserted
+s.pop()
+s.size()
+s.empty()
+s.swap(stack2)
+```
+
+### Queue
+
+i.e. ``std::queue``
+
+A queue also provides two O (1) time operations: adding an element to the end of the queue, and removing the first element in the queue. It is only possible to access the first and last element of a queue.
+
+https://www.geeksforgeeks.org/queue-cpp-stl/?ref=lbp
+
+```cpp
+#include <queue>
+
+void print(std::queue<int> q){
+    std::cout << "(";
+    while(!q.empty()){
+        if (q.size() == 1)
+            std::cout << q.front() << ")\n";
+        else
+            std::cout << q.front() << ", ";
+        q.pop(); 
+    }
+}
+
+std::queue<int> q
+q.push(10) // insert an element 
+q.size() // number of elements
+q.front() // the first inserted, i.e. peek
+q.back() // the last inserted
+q.pop() // pops from the front
+q.empty() // boolean is empty or not
+q1.swap(q2);
+```
+
+https://www.geeksforgeeks.org/deque-cpp-stl/?ref=lbp
+
+### Set
+
+A data structure that maintains a collection of elements
+
+#### unordered set
+
+i.e. ``std::unordered_set``
+
+unordered_set use hasing, and its operations work in O (1) time on average
+
+```cpp
+#include  <unordered_set>
+
+void print(std::unordered_set<int>& hs){
+    std::cout << "{";
+    int size = hs.size(), i = 0;
+    for(auto it = hs.begin(); it != hs.end(); ++it, i++){
+        if (i == size - 1)
+            std::cout << *it << "}\n";
+        else
+            std::cout << *it << ", ";
+    }
+}
+
+std::unordered_set<int> hs; // declare set
+std::unordered_set<int> hs({1, 2, 3, 4})
+std::unordered_set<int>::iterator it // set iterator
+hs.insert(key) // insert
+hs.emplace(key) // insert key if not present, returns pair (iterator pointing to key, boolean false if key was already present or true if not)
+hs.find(key) == hs.end() // boolean key is not in
+hs.count(key) == 1 // boolean key is in
+hs.erase(key)
+hs.clear()
+hs.size()
+hs.empty() // boolean check if it is empty
+```
+
+#### std set
+
+i.e. ``std::set``
+
+based on a balanced binary tree, its operations work in O(logn) time on average
+
+
+### Map
+
+a generalized array that consists of key-value-pairs elements.
+
+### unordered map
+
+i.e. ``std::unordered_map``
+
+unordered_map use hashing, and its operations work in O (1) time on average
+
+```cpp
+#include <unordered_map>
+
+for (auto it = hm.begin(); it != hm.end(); ++it, i++)
+    cout << it->first << ", " << it->second;
+
+for (auto kv : map)
+    cout << kv.first << ", " << kv.second;
+    
+std::unordered_map<std::string, int> hm // declare map
+std::unordered_map<std::string, int>::iterator it // map iterator
+hm["one"] = 1 // insert keys:values
+hm["two"] // returns the value at key "two"
+hm.begin()
+hm.end()
+hm.erase(key)
+hm.find(key) == hm.end() // boolean key is not it
+hm.count(key) // boolean 0/1 key exists
+hm.clear()
+hm.size()
+hm.empty() // check if it is empty
+```
+
+#### sorting unordered_map
+
+```c++
+// CONVERT map into a vector of pairs
+std::vector<pair<int, int>> myVec(hm.begin(), hm.end());
+
+// ORDER unsorted_map by key
+int cmpK(pair<int, int> a, pair<int, int> b){
+    return a.first < b.first;
+}
+sort(myVec.begin(), myVec.end(), cmpK);
+
+// ORDER unsorted_map by value
+int cmpV(pair<int, int> a, pair<int, int> b){
+    return a.second < b.second;
+}
+sort(myVec.begin(), myVec.end(), cmpV);
+```
+
+#### std map
+
+i.e. ``std::map``
+
+based on a balanced binary tree, its operations work in O(logn) time on average
+
+### Priority queue
+i.e. priority queue, ``std::priority_queue`` by default is a maxheap. 
+
+A priority queue maintains a set of elements. The supported operations are insertion and, retrieval and removal of the maximum element. Insertion and removal take O (log n ) time,
+and retrieval takes O (1) time
+
+**NB**: For the minheap push() negative values and negate top().
+
+```cpp
+#include <queue>
+
+void print(std::priority_queue<int> pq){
+    std::cout << "(";
+    while (!pq.empty()){
+        std::cout << pq.top();
+        if (pq.size() > 1)
+            std::cout << ", ";
+        else
+            std::cout << ")\n";
+        pq.pop();
+    }
+}
+
+int arr[6] = { 10, 2, 4, 8, 6, 9 }
+
+std::priority_queue<int> pq
+for (int i = 0; i < 6; i++)
+    pq.push(arr[i])
+
+pq.empty() // boolean is empty or not
+pq.push(4) // insert element
+pq.top() // get next to be popped    
+pq.pop()
+pq.size()
+```
+
+**NB**: nice way to initialize a heap, given an array/vector in O(n) using *heapify*. This is the trick:
+
+```cpp
+// with an array
+int myarr[] = {1,5,8,9,6,7,3,4};
+int size = sizeof(myarr) / sizeof(int);
+std::priority_queue<int>  pq(myarr, myarr + size);
+
+// with a vector
+std::vector<int> myvec{1,5,8,9,6,7,3,4};
+std::priority_queue<int>  pq(myvec.begin(), myvec.end());
+// OR
+std::priority_queue<int> pq(std::less<int>(), vec); // maxheap
+
+// and with > c++17:
+std::priority_queue<int> pq(std::greater<int>(), vec); // minheap
+```
+
+priority queue using user-defined type
+
+```c++
+class Man {
+prinvate:
+    int m_age;
+    // ...
+public:
+    Man(int age) : m_age(age) {}
+    // ...
+    bool operator<(const Man& another) const {
+        return age < another.age;
+    }
+}
+```
+
+### `std::list`
+
+i.e. ``std::list``
+
+is a data structure that consists of a sequence of elements, each connected to the next one through pointers. Unlike arrays, linked lists do not have a fixed size, and elements can be dynamically allocated and deallocated. The basic building block of a linked list is a node, and each node contains data and a pointer/reference to the next node in the sequence
+
+```c++
+#include <iostream>
+#include <list>
+
+int main() {
+    // Creating a linked list using std::list
+    std::list<int> myList;
+
+    // Inserting elements at the beginning
+    myList.push_front(1);
+    myList.push_front(7);
+    myList.push_front(3);
+
+    // Displaying the linked list
+    std::cout << "Linked List: ";
+    for (const auto& element : myList) {
+        std::cout << element << " ";
+    }
+    std::cout << std::endl;
+}
+```
+
+other useful methods
+
+```c++
+myList.push_back(value); // Adds an element to the end of the list
+myList.push_front(value); // Adds an element to the beginning of the list
+myList.pop_back(); // Removes the last element in the list
+myList.pop_front(); // Removes the first element in the list
+
+auto iterator = myList.insert(position, value); // Inserts an element before the specified iterator position
+
+myList.erase(position); // Removes the element at the specified iterator position
+myList.erase(first, last); // Removes elements in the range [first, last)
+myList.clear(); // Removes all elements from the list
+
+size_t size = myList.size(); // Returns the number of elements in the list
+bool isEmpty = myList.empty(); // Returns true if the list is empty, false otherwise
+
+auto firstElement = myList.front(); // Returns a reference to the first element in the list
+auto lastElement = myList.back(); // Returns a reference to the last element in the list
+auto beginIterator = myList.begin(); // Returns an iterator pointing to the first element
+auto endIterator = myList.end(); // Returns an iterator pointing one past the last element
+
+myList.reverse(); // Reverses the order of elements in the list
+myList.sort(); // Sorts the elements in the list in ascending order
+myList1.merge(myList2); // Merges two sorted lists into one sorted list
+```
+
+### `std::tuple`
+
+A tuple is an object that can hold a number of elements. The elements of the same tuple can be at the same time of different data types.
+
+```cpp
+#include<tuple>
+// Declaring tuple then init
+std::tuple <char,int,float> tu;
+tu = make_tuple('a',10,15.5);
+// Declare & Init
+std::tuple<char,int,float> tu(20,'g',17.5);
+std::tuple_size<decltype(tu)>::value // num of elements
+tup1.swap(tup2)
+
+// unpacking
+tie(i_val, ch_val, f_val) = tu; // without ignore
+tie(i_val,ignore,f_val) = tu; // ignoring char value
+```
+
+### `std::pair`
+
+i.e. ``std::pair``
+
+Like a tuple, it provides a way to store two heterogeneous objects as a single unit.
+
+```cpp
+// declaration
+std::pair<std::string, float> pr;
+// assignment 
+pr = std::make_pair("GeeksForGeeks", 4.56);
+// but more simply..
+pr = {"Mike is the Best", 4.56};
+// access the objects using 'first' and 'second'
+pr.first // > Mike is the Best
+pr.second // > 4.56
+
+// unpacking
+std::pair<int, int> pr = { 1, 2 };
+int a, b;
+tie(a, b) = pr;
+```
+
+## Custom data structures
+
+### Binary tree
+
+A tree with max 2 children. 
+
+- **depth**: tree root with no children has depth 1
+- **height**: tree root with no children has height 0
+- **balanced**: 
+    - height of left subt and height of right subt do not differ more then 1
+    - left subt is balanced and right subt is balanced
+- **Binary Search Tree**:
+    - the left subt contains only nodes with keys  *less than*  the node's key
+    - the right subt contains only nodes with keys  *greater than* the node's key.
+    - both the left and right subt must also be BST
+
+```cpp
+struct TreeNode {
+    int val;
+    TreeNode* left;
+    TreeNode* right;
+
+    TreeNode()
+        : val(0), left(nullptr), right(nullptr){}
+    TreeNode(int val) 
+        : val(val), left(nullptr), right(nullptr){}
+    TreeNode(int val, TreeNode* left, TreeNode* right) 
+        : val(val), left(left), right(right){}
+    ~TreeNode(){
+        // std::cout << "deleting node " << val << std::endl;
+        if (left) delete left;
+        if (right) delete right;
+    }
+};
+```
+
+#### BFS
+visiting in BFS / levelorder
+
+```cpp
+#include <queue>
+
+void  printLevelOrder(TreeNode* root) {
+    std::queue<TreeNode*> q;
+    q.push(root);
+    int levels = 0;
+    while (!q.empty()){
+        int size = q.size();
+        for(int i = 0; i < size; i++){
+            TreeNode* t = q.front();
+            std::cout << t->val << std::endl;
+            if (t->left) q.push(t->left);
+            if (t->right) q.push(t->right);
+            q.pop();
+        }
+        levels++;
+        std::cout << std::endl;
+    }
+    std::cout << "number of levels:" << levels << std::endl;
+}
+```
+
+#### stackDFS
+visiting in DFS using a stack gives **pre-order**
+
+```cpp
+#include <stack>
+
+void  printPreOrder(TreeNode* root) {
+    std::stack<TreeNode*> s;
+    s.push(root);
+
+    while (!s.empty()){
+        TreeNode* t = s.top();
+        
+        std::cout << t->val << std::endl;
+        s.pop();
+        if (t->right) s.push(t->right);
+        if (t->left) s.push(t->left);
+    }
+}
+```
+
+#### recursiveDFS
+visiting in DFS using recursion can give **(pre/in/post)-order**
+
+```cpp
+
+void  printPreOrder(TreeNode* root) {
+    while (root){
+        std::cout << root->val << " " << std::endl; 
+        printPreOrder(root->left);
+        printPreOrder(root->right);
+    }
+}
+
+void  printInOrder(TreeNode* root) {
+    while (root){ 
+        printPreOrder(root->left);
+        std::cout << root->val << " " << std::endl;
+        printPreOrder(root->right);
+    }
+}
+
+void  printPostOrder(TreeNode* root) {
+    while (root){ 
+        printPreOrder(root->left);
+        printPreOrder(root->right);        
+        std::cout << root->val << " " << std::endl;
+    }
+}
+```
+
+### Trie
+i.e. prefix tree
+
+```cpp
+#include <unordered_map>
+
+class TrieNode {
+public:
+    std::unordered_map<char, TrieNode*> children;
+    bool isEndOfWord;
+
+    TrieNode() : isEndOfWord(false) {}
+};
+
+class Trie {
+private:
+    TrieNode* root;
+
+public:
+    Trie() : root(new TrieNode()) {}
+
+    // Inserts a word into the Trie
+    void insert(const std::string& word) {
+        TrieNode* current = root;
+        for (char ch : word) {
+            if (current->children.find(ch) == current->children.end()) {
+                current->children[ch] = new TrieNode();
+            }
+            current = current->children[ch];
+        }
+        current->isEndOfWord = true;
+    }
+
+    // Searches for a word in the Trie
+    bool search(const std::string& word) {
+        TrieNode* current = root;
+        for (char ch : word) {
+            if (current->children.find(ch) == current->children.end()) {
+                return false; // Prefix not found
+            }
+            current = current->children[ch];
+        }
+        return current->isEndOfWord; // Full word found if this node marks the end
+    }
+
+    // Checks if a word prefix exists in the Trie
+    bool startsWith(const std::string& prefix) {
+        TrieNode* current = root;
+        for (char ch : prefix) {
+            if (current->children.find(ch) == current->children.end()) {
+                return false; // Prefix not found
+            }
+            current = current->children[ch];
+        }
+        return true; // Prefix found
+    }
+
+    // Destructor to delete Trie nodes
+    ~Trie() {
+        deleteTrie(root);
+    }
+
+private:
+    // Recursive function to delete Trie nodes
+    void deleteTrie(TrieNode* node) {
+        for (auto& child : node->children) {
+            deleteTrie(child.second);
+        }
+        delete node;
+    }
+};
+```
+
+### Linked list
+
+```cpp
+template<typename T>
+struct Node {
+  T m_value;
+  Node* m_next;
+
+  Node(T value) : m_value(value), m_next(nullptr) {}
+  Node(T value, Node* next) : m_value(value), m_next(next) {}
+
+  ~Node() {
+    // Only delete the next node; don't enter into recursive deletion
+    if (m_next) {
+      delete m_next;
+      m_next = nullptr;
+    }
+  }
+
+  void push_back(T value){
+    Node* current = this;
+    while (current->m_next)
+      current = current->m_next;
+
+    current->m_next = new Node(value);
+  }
+};
+
+template<typename T>
+ostream& operator<<(ostream& os, Node<T>& node) {
+  Node<T>* current = &node;
+  while (current){
+    os << current->m_value;
+    if (current->m_next)
+      os << " -> ";
+    current = current->m_next;
+  }
+
+  return os;
+}
+
+int main() {
+  Node<int>* node = new Node<int>(1, new Node<int>(2, new Node<int>(3)));
+  cout << *node << endl;
+
+  node->push_back(4);
+  cout << *node << endl;
+
+  // Deleting the head node will clean up the entire list
+  delete node;
+}
+```
+
+
 ## Standard Input
 
 `std::cin.get()` is a member function of the `cin` object, which is an instance of the `istream` class. This function is used to read a single character from the standard input.
@@ -3990,122 +4986,74 @@ if (ifs.is_open()) {
 
 ## CMake
 
-CMake is a widely-used build system generator that simplifies the process of managing complex software builds. It allows you to define the structure and requirements of your project in a `CMakeLists.txt` file, which CMake then uses to generate platform-specific build files (e.g., Makefiles, Visual Studio project files, Xcode project files). It is especially useful for cross-platform development and large projects with multiple components.
+This repo has one `CMakeLists.txt`, at the root. A new single-file pill does not need its own CMake file: any `.cpp` placed directly in a folder under `pills/` becomes an executable on the next configure. The target name is the topic folder plus the file name, so `pills/01_basics/loops.cpp` builds as `01_basics_loops`.
+
+```bash
+cmake -S . -B build
+cmake --build build --target 01_basics_loops
+./build/01_basics_loops
+```
+
+Pills that need more than one translation unit live in a nested directory (so the glob skips them) and are listed explicitly:
+
+```cmake
+add_multifile_pill(01_basics_headers
+    pills/01_basics/headers/headers.cpp
+    pills/01_basics/headers/log.cpp
+)
+```
+
+`add_multifile_pill` is a small function in the root file. It calls `add_executable` with every source you pass and sets `target_include_directories` to the directory of the first source, which is where that pill's headers sit.
 
 ### Key Concepts
 
-When working with CMake, you'll often encounter the following concepts:
+- **CMakeLists.txt**: The configuration file CMake reads. This project keeps a single one at the root.
+- **Targets**: Executables or libraries, created with `add_executable()` or `add_library()`. Each pill is one executable target, because each pill has its own `main`.
+- **Include Directories**: Header search paths, added with `target_include_directories()`. Quoted includes like `#include "log.h"` also search the directory of the source file, so a header next to its `.cpp` needs no extra path.
+- **Sources**: The `.cpp` files compiled into a target. Pass them to `add_executable()`, or add them later with `target_sources()`.
+- **Variables**: Names you `set()` and expand later, such as `CMAKE_CXX_STANDARD`.
+- **Commands**: `cmake_minimum_required()`, `project()`, `set()`, `add_executable()`, `target_link_libraries()`, and the rest of the language CMake runs while configuring.
 
-- **CMakeLists.txt**: The main configuration file where you define how your project is built. Each directory in your project should contain a `CMakeLists.txt` file.
-- **Targets**: Targets represent executables or libraries that are built by CMake. Targets are created using commands like `add_executable()` or `add_library()`.
-- **Subdirectories**: Large projects are often divided into subdirectories, and CMake allows you to manage these with `add_subdirectory()`. This is essential for handling multi-component projects.
-- **Include Directories**: Directories containing header files that need to be included during compilation. These are added with `target_include_directories()`.
-- **Sources**: The actual source files that will be compiled to create the targets. These are specified with `target_sources()` or directly in the `add_executable()`/`add_library()` commands.
-- **Variables**: CMake allows you to define variables (e.g., paths, flags) that can be used throughout the `CMakeLists.txt` files.
-- **Commands**: CMake has a set of predefined commands (e.g., `cmake_minimum_required()`, `project()`, `set()`, `add_subdirectory()`) used to configure and control the build process.
+### Multiple translation units and multiple programs
 
-### Basic Structure of a CMake Project
-
-A typical project structure using CMake might look like this:
-
-```
-root/
-  CMakeLists.txt
-  Graphs/
-    CMakeLists.txt
-    include/
-  include/
-```
-
-### `CMakeLists.txt` in the Root Directory
-
-This file is the entry point for your CMake configuration. It typically contains project-wide settings and includes for subdirectories. Here’s an example of what the root `CMakeLists.txt` might look like:
+One executable can compile several `.cpp` files. Those files share the program and must not each define `main`. Two programs mean two `add_executable` calls:
 
 ```cmake
-cmake_minimum_required(VERSION 3.0.0)
-project(thecherno VERSION 0.1.0)
+add_executable(01_basics_headers
+    pills/01_basics/headers/headers.cpp
+    pills/01_basics/headers/log.cpp)
 
-# Set C++17 standard for the project
-set(CMAKE_CXX_STANDARD 17)
-set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -std=c++17")
-
-# Add subdirectory for the Graphs component
-add_subdirectory(Graphs)
+add_executable(01_basics_hello
+    pills/01_basics/hello.cpp)
 ```
 
-- **cmake_minimum_required()**: Specifies the minimum version of CMake required for the project.
-- **project()**: Defines the project’s name and version.
-- **set()**: Used to define project-wide variables like compiler flags (`CMAKE_CXX_FLAGS`).
-- **add_subdirectory()**: Adds subdirectories to the build, in this case, `Graphs`.
-
-### `CMakeLists.txt` in the `Graphs` Subdirectory
-
-This file is specific to the `Graphs` submodule and contains the instructions for how to build the `Graphs` executable or library. Here's an example:
-
-```cmake
-cmake_minimum_required(VERSION 3.0.0)
-project(Graphs VERSION 0.1.0)
-
-# Add executable target called 'Graphs' using the Graphs.cpp source file
-add_executable(Graphs Graphs.cpp)
-
-# Optionally, add additional source files using target_sources()
-# target_sources(Graphs PRIVATE log.cpp)
-
-# Set up include directories for the Graphs target
-target_include_directories(Graphs PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
-target_include_directories(Graphs PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/../include)
-```
-
-- **add_executable()**: Defines an executable target (in this case, `Graphs`), and specifies the source files (`Graphs.cpp`).
-- **target_include_directories()**: Specifies directories that contain header files to be included during compilation.
-
-### Handling Multiple Translation Units / Main Entry Points
-
-If you have multiple translation units (source files) or multiple entry points (main functions), you can define separate executables. Here’s an example:
-
-```cmake
-cmake_minimum_required(VERSION 3.0.0)
-set(CMAKE_CXX_STANDARD 17)
-set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -std=c++17")
-
-project(miketests VERSION 0.1.0)
-
-# Define two executables, each with different source files
-add_executable(main1 main.cpp anotherTransUnit.cpp)
-add_executable(main2 anotherMain.cpp)
-```
-
-In this example:
-- **add_executable()**: Defines two separate executables (`main1` and `main2`), each with its own set of source files.
+`headers.cpp` contains `main`. `log.cpp` defines `initLog` and `log`. `hello.cpp` is a different program with its own `main`.
 
 ### Useful CMake Features
 
-Here are a few more tools and concepts that you’ll often encounter when writing `CMakeLists.txt` files:
+- **`target_sources()`**: Adds sources to a target that already exists.
 
-- **`target_sources()`**: Adds sources to an existing target after it’s been created. This is useful when you want to separate different source files into different parts of your project.
-  
   ```cmake
-  target_sources(Graphs PRIVATE log.cpp)
+  target_sources(01_basics_headers PRIVATE pills/01_basics/headers/log.cpp)
   ```
 
-- **`target_link_libraries()`**: Links external libraries to your target. This is important for linking third-party libraries or other targets in your project.
-  
+- **`target_link_libraries()`**: Links a library to a target. The threads pill links `Threads::Threads` this way.
+
   ```cmake
-  target_link_libraries(Graphs PRIVATE SomeLibrary)
+  target_link_libraries(08_concurrency_threads PRIVATE Threads::Threads)
   ```
 
-- **`find_package()`**: Finds and configures external packages or libraries, such as Boost, OpenGL, etc.
-  
+- **`find_package()`**: Locates a package CMake knows how to find, such as Threads or Boost.
+
   ```cmake
-  find_package(Boost REQUIRED)
+  find_package(Threads REQUIRED)
   ```
 
-- **`install()`**: Specifies how to install your built project, including where to place binaries, libraries, and headers.
-  
-  ```cmake
-  install(TARGETS Graphs DESTINATION /usr/local/bin)
-  ```
+- **`file(GLOB_RECURSE ... CONFIGURE_DEPENDS)`**: Collects source paths at configure time and asks the build tool to re-run CMake when that set changes. This repo uses it to register single-file pills. It is a poor fit for a target that must list a specific set of sources in order, which is why the multi-file pills are written out by hand.
 
-- **Variables and CMake Cache**: You can define variables to control various aspects of your project build process. CMake also caches these values, allowing you to configure and modify them between builds.
+- **`install()`**: Tells CMake where `cmake --install` should copy a built target.
+
+  ```cmake
+  install(TARGETS 01_basics_hello DESTINATION bin)
+  ```
 

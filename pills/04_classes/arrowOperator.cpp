@@ -1,3 +1,4 @@
+#include <cstdint>
 #include <iostream>
 #include <string>
 
@@ -68,12 +69,11 @@ int main() {
 	entity2->print(0);
 
 
-	// 3. let's use the arrow to access the get the offset of a certain member 
+	// 3. let's use the arrow to access the get the offset of a certain member
 	// variable in memory
-	// cast 0 to Vector3 ptr to get x
-	// add & to get the memory address of x
-	&((Vector3*)0)->x;
-	// if I then cast it to integer
-	int offset = (int)&((Vector3*)0)->y;
+	// cast nullptr to Vector3 ptr to get y
+	// add & to get the memory address of y
+	// uintptr_t is wide enough for a pointer (int is not, on 64-bit)
+	std::uintptr_t offset = reinterpret_cast<std::uintptr_t>(&((Vector3*)nullptr)->y);
 	std::cout << "offset:" << offset << std::endl;
 }

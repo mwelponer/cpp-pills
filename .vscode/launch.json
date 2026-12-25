@@ -1,0 +1,30 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "Build & Debug active pill",
+            "type": "cppdbg",
+            "request": "launch",
+            "program": "${workspaceFolder}/build/active-pill",
+            "args": [],
+            "stopAtEntry": false,
+            "cwd": "${workspaceFolder}",
+            "MIMode": "lldb",
+            "targetArchitecture": "arm64",
+            "logging": { "moduleLoad": false },
+            "preLaunchTask": "CMake: build active pill"
+        },
+        {
+            "name": "Debug active pill (no rebuild)",
+            "type": "cppdbg",
+            "request": "launch",
+            "program": "${workspaceFolder}/build/active-pill",
+            "args": [],
+            "stopAtEntry": false,
+            "cwd": "${workspaceFolder}",
+            "MIMode": "lldb",
+            "targetArchitecture": "arm64",
+            "logging": { "moduleLoad": false }
+        }
+    ]
+  }

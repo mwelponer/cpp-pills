@@ -4,6 +4,11 @@
 
 # Compiled Object files
 build/
+.cache/
+*.dSYM/
+
+# OS
+.DS_Store
 *.slo
 *.lo
 *.o
